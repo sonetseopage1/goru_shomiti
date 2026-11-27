@@ -1,7 +1,8 @@
 /* ডাটা রাখা ও হিসাব করা। সব ডাটা ফোনের ভেতরেই (localStorage) থাকে। */
 const Store = (() => {
   const KEY = 'goru-shomiti-v1';
-  const empty = () => ({ version: 1, settings: { name: 'গরু সমিতি', target: 10000 }, members: [], deposits: [] });
+  const theme = (v) => (['green', 'blue', 'purple', 'maroon'].includes(v) ? v : 'blue');
+  const empty = () => ({ version: 1, settings: { name: 'গরু সমিতি', target: 10000, theme: 'blue' }, members: [], deposits: [] });
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const str = (v, max) => String(v ?? '').slice(0, max);
@@ -14,6 +15,7 @@ const Store = (() => {
     const d = empty();
     d.settings.name = str(raw.settings?.name, 60) || d.settings.name;
     d.settings.target = money(raw.settings?.target);
+    d.settings.theme = theme(raw.settings?.theme);
     d.members = raw.members.filter((m) => m && safeId(m.id) && m.name).map((m) => ({
       id: m.id, name: str(m.name, 60), phone: str(m.phone, 20), note: str(m.note, 200),
       target: money(m.target) || null, createdAt: Number(m.createdAt) || Date.now(),
@@ -88,7 +90,8 @@ const Store = (() => {
     deposit: (id) => data.deposits.find((d) => d.id === id),
     deposits: (memberId) => data.deposits.filter((d) => !memberId || d.memberId === memberId).sort(byNewest),
 
-    saveSettings(s) { commit((n) => { n.settings = { name: str(s.name, 60) || 'গরু সমিতি', target: money(s.target) }; }); },
+    saveSettings(s) { commit((n) => { n.settings = { ...n.settings, name: str(s.name, 60) || 'গরু সমিতি', target: money(s.target) }; }); },
+    setTheme(t) { commit((n) => { n.settings.theme = theme(t); }); },
     saveMember(m) {
       const id = m.id || uid();
       commit((n) => {
@@ -129,7 +132,7 @@ const Store = (() => {
         return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
       };
       commit((n) => {
-        n.settings = { name: 'গরু সমিতি', target: 10000 };
+        n.settings = { ...n.settings, name: 'গরু সমিতি', target: 10000 };
         n.members = names.map((name, i) => ({ id: 'sample' + i, name, phone: '01700-00000' + i, note: '', target: null, createdAt: Date.now() + i }));
         n.deposits = paid.flatMap((list, i) => list.map((amount, j) => ({
           id: `sd${i}-${j}`, memberId: 'sample' + i, amount, date: day(list.length - 1 - j), note: '', createdAt: Date.now() + i * 10 + j, editedAt: null,

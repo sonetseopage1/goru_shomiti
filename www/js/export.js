@@ -23,8 +23,8 @@ const Exporter = (() => {
       ['', 'সর্বমোট', '', s.target, s.total, s.remaining, Math.floor(s.percent)],
       [],
       ['সকল জমার তালিকা'],
-      ['ক্রম', 'তারিখ', 'নাম', 'টাকা', 'নোট'],
-      ...Store.deposits().reverse().map((d, i) => [i + 1, d.date, names.get(d.memberId), d.amount, d.note]),
+      ['ক্রম', 'তারিখ', 'নাম', 'টাকা'],
+      ...Store.deposits().reverse().map((d, i) => [i + 1, d.date, names.get(d.memberId), d.amount]),
     ];
     // শুরুতে BOM থাকলে Excel বাংলা ঠিকমতো দেখায়
     return '﻿' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
@@ -33,10 +33,13 @@ const Exporter = (() => {
   /* ---------- PDF পাতা আঁকা ---------- */
   const W = 1240, H = 1754, M = 70; // A4 @150dpi
   const FONT = "ShomitiFont, 'Noto Sans Bengali', sans-serif";
-  const INK = '#14231b', MUTED = '#5c6b62', GREEN = '#0f7a4f', LINE = '#d9e2dc', ZEBRA = '#f3f7f4';
+  const INK = '#14231b', MUTED = '#5c6b62';
 
   function createDoc(title, subtitle) {
     const pages = [];
+    // অ্যাপের বাছাই করা থিম রং PDF-এও ব্যবহার হয়
+    const css = getComputedStyle(document.documentElement);
+    const [GREEN, SOFT, ON, LINE, ZEBRA] = ['--green', '--green-soft', '--on-green', '--line', '--bg'].map((v) => css.getPropertyValue(v).trim());
     const segmenter = new Intl.Segmenter('bn');
     let ctx, y;
 
@@ -64,7 +67,7 @@ const Exporter = (() => {
       if (pages.length === 1) {
         rect(0, 0, W, 190, GREEN);
         text(title, M, 92, { size: 46, weight: 700, color: '#fff', max: W - M * 2 });
-        text(subtitle, M, 145, { size: 26, color: '#d8f0e4', max: W - M * 2 });
+        text(subtitle, M, 145, { size: 26, color: ON, max: W - M * 2 });
         y = 240;
       } else {
         text(`${title} — ${subtitle}`, M, 70, { size: 22, color: MUTED, max: W - M * 2 });
@@ -117,7 +120,7 @@ const Exporter = (() => {
           rect(M, y + 51, W - M * 2, 1, LINE);
           y += 52;
         };
-        const head = () => row(layout.map((c) => c.label), { bg: '#dcefe5', weight: 700 });
+        const head = () => row(layout.map((c) => c.label), { bg: SOFT, weight: 700 });
         ensure(104);
         head();
         rows.forEach((r, i) => {
@@ -125,7 +128,7 @@ const Exporter = (() => {
           row(r, { bg: i % 2 ? ZEBRA : null });
         });
         if (!rows.length) row(['', 'কোনো তথ্য নেই'], { color: MUTED });
-        if (footer) { if (ensure(52)) head(); row(footer, { bg: '#dcefe5', weight: 700 }); }
+        if (footer) { if (ensure(52)) head(); row(footer, { bg: SOFT, weight: 700 }); }
         y += 40;
       },
       toPdf() {
@@ -189,9 +192,9 @@ const Exporter = (() => {
     );
     doc.heading('সকল জমার তালিকা');
     doc.table(
-      [{ label: 'ক্রম', width: 7 }, { label: 'তারিখ', width: 17 }, { label: 'নাম', width: 28 }, { label: 'নোট', width: 32 }, { label: 'টাকা', width: 16, align: R }],
-      Store.deposits().reverse().map((d, i) => [Fmt.num(i + 1), Fmt.date(d.date), names.get(d.memberId), d.note, Fmt.taka(d.amount)]),
-      ['', '', 'সর্বমোট', '', Fmt.taka(s.total)],
+      [{ label: 'ক্রম', width: 8 }, { label: 'তারিখ', width: 24 }, { label: 'নাম', width: 46 }, { label: 'টাকা', width: 22, align: R }],
+      Store.deposits().reverse().map((d, i) => [Fmt.num(i + 1), Fmt.date(d.date), names.get(d.memberId), Fmt.taka(d.amount)]),
+      ['', '', 'সর্বমোট', Fmt.taka(s.total)],
     );
     return doc.toPdf();
   }
@@ -205,9 +208,9 @@ const Exporter = (() => {
     doc.heading('জমার বিবরণ');
     let running = 0;
     doc.table(
-      [{ label: 'ক্রম', width: 7 }, { label: 'তারিখ', width: 18 }, { label: 'নোট', width: 41 }, { label: 'টাকা', width: 17, align: R }, { label: 'এ পর্যন্ত', width: 17, align: R }],
-      Store.deposits(id).reverse().map((d, i) => [Fmt.num(i + 1), Fmt.date(d.date), d.note, Fmt.taka(d.amount), Fmt.taka((running += d.amount))]),
-      ['', '', 'সর্বমোট', Fmt.taka(m.total), ''],
+      [{ label: 'ক্রম', width: 10 }, { label: 'তারিখ', width: 40 }, { label: 'টাকা', width: 25, align: R }, { label: 'এ পর্যন্ত', width: 25, align: R }],
+      Store.deposits(id).reverse().map((d, i) => [Fmt.num(i + 1), Fmt.date(d.date), Fmt.taka(d.amount), Fmt.taka((running += d.amount))]),
+      ['', 'সর্বমোট', Fmt.taka(m.total), ''],
     );
     return doc.toPdf();
   }

@@ -133,6 +133,8 @@
       <section class="card">${list.length ? `<div class="list">${list.map((d) => depositRow(d, names.get(d.memberId))).join('')}</div>` : '<p class="none">এই সদস্যের কোনো জমা নেই</p>'}</section>`;
   }
 
+  const themes = [['green', 'সবুজ', '#0f7a4f'], ['blue', 'নীল', '#1d5fbf'], ['purple', 'বেগুনি', '#6d3fb5'], ['maroon', 'মেরুন', '#9c2f45']];
+
   function moreScreen() {
     const s = Store.settings;
     return `
@@ -158,6 +160,10 @@
         <button class="btn primary block">সেভ করুন</button>
       </form>
       <section class="card">
+        <h2>থিম রং</h2>
+        <div class="themes">${themes.map(([id, label, color]) => `<button data-action="theme" data-value="${id}" aria-pressed="${s.theme === id}"><i style="background:${color}"></i>${label}</button>`).join('')}</div>
+      </section>
+      <section class="card">
         <h2>ব্যাকআপ</h2>
         <p class="hint">সব ডাটা শুধু এই ফোনেই থাকে। ফোন হারালে বা অ্যাপ মুছলে ডাটা চলে যাবে, তাই মাঝে মাঝে ব্যাকআপ নিয়ে অন্য জায়গায় রাখুন।</p>
         <div class="actions">
@@ -179,6 +185,8 @@
   function render() {
     if (state.screen === 'member' && !Store.member(state.memberId)) state.screen = 'members';
     const s = screens[state.screen];
+    document.documentElement.dataset.theme = Store.settings.theme;
+    $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
     header.innerHTML = `${s.back ? '<button class="back" data-action="back" aria-label="পেছনে"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : '<span class="logo">🐄</span>'}
       <div><h1>${esc(s.title())}</h1>${s.sub ? `<small>${s.sub}</small>` : ''}</div>`;
     view.innerHTML = s.render();
@@ -251,7 +259,7 @@
           ${members.map((m) => `<option value="${m.id}"${m.id === selected ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}
         </select></label>
         <label>টাকার পরিমাণ (৳)<input name="amount" class="big-input" inputmode="numeric" autocomplete="off" value="${d?.amount || ''}" placeholder="০"></label>
-        <div class="chips">${[500, 1000, 2000, 5000].map((n) => `<button type="button" data-action="chip" data-value="${n}">${Fmt.taka(n)}</button>`).join('')}</div>
+        <div class="chips">${[50, 100, 200, 500].map((n) => `<button type="button" data-action="chip" data-value="${n}">${Fmt.taka(n)}</button>`).join('')}</div>
         <label>তারিখ<input name="date" type="date" value="${d?.date || Fmt.today()}"></label>
         <label>নোট (ঐচ্ছিক)<input name="note" maxlength="200" value="${esc(d?.note)}" placeholder="যেমন: বিকাশে দিয়েছেন"></label>
         <p class="error" hidden></p>
@@ -400,6 +408,11 @@
       if (!ok || !attempt(() => Store.reset())) return;
       go('home');
       toast('সব ডাটা মুছে ফেলা হয়েছে');
+    },
+
+    'theme': (el) => {
+      const top = view.scrollTop;
+      if (attempt(() => Store.setTheme(el.dataset.value))) { render(); view.scrollTop = top; }
     },
 
     'sample': () => { if (attempt(() => Store.loadSample())) { render(); toast('নমুনা ডাটা যোগ হয়েছে'); } },
