@@ -1,0 +1,9 @@
+{
+  "appId": "com.gorushomiti.hisab",
+  "appName": "গরু সমিতি",
+  "webDir": "www",
+  "backgroundColor": "#0b5d3d",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
