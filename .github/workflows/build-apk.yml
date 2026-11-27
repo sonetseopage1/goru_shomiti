@@ -23,10 +23,22 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npx cap sync android
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SHOMITI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SHOMITI_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Add repository secrets SHOMITI_KEYSTORE_BASE64 and SHOMITI_KEYSTORE_PASSWORD, then re-run."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/shomiti.keystore"
       - name: Build
         working-directory: android
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          SHOMITI_KEYSTORE: ${{ runner.temp }}/shomiti.keystore
+          SHOMITI_KEYSTORE_PASSWORD: ${{ secrets.SHOMITI_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon

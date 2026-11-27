@@ -12,7 +12,9 @@
 
 ## APK বানানো (GitHub-এ, বিনা খরচে)
 
-১. <https://github.com/new> থেকে একটি **Private** repository বানান (কোনো ফাইল যোগ না করে)।
+১. <https://github.com/new> থেকে একটি repository বানান (কোনো ফাইল যোগ না করে)।
+
+repository-র **Settings → Secrets and variables → Actions → New repository secret** থেকে দুটি secret যোগ করুন: `SHOMITI_KEYSTORE_BASE64` ও `SHOMITI_KEYSTORE_PASSWORD`।
 
 ২. এই ফোল্ডারে টার্মিনাল খুলে চালান (ঠিকানাটি আপনার repository-র হবে):
 
@@ -48,6 +50,6 @@ git push
 
 ## খেয়াল রাখবেন
 
-- `android/app/shomiti.keystore` দিয়ে APK sign হয়। এটি হারালে বা বদলালে পুরোনো অ্যাপের উপর আপডেট ইনস্টল হবে না। Repository **Private** রাখুন।
+- APK sign করার key repository-তে নেই; এটি আপনার PC-র `goru-shomiti-key` ফোল্ডারে ও GitHub Secrets-এ থাকে। ফোল্ডারটির একটি কপি নিরাপদ জায়গায় রাখুন। হারালে পুরোনো অ্যাপের উপর আপডেট ইনস্টল হবে না। কখনো কাউকে দেবেন না।
 - মাঝে মাঝে *রিপোর্ট → ব্যাকআপ নিন* করে ফাইলটি Google Drive বা অন্য কোথাও রাখুন।
 - PDF-এর পাতাগুলো ছবি হিসেবে তৈরি হয় (বাংলা ঠিক রাখার জন্য), তাই PDF-এর লেখা সিলেক্ট বা সার্চ করা যায় না। CSV Excel বা Google Sheets-এ খোলা যায়।

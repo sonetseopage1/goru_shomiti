@@ -16,13 +16,17 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // সব build একই key দিয়ে sign হয়, তাই আপডেট করলে ফোনের ডাটা থাকে
+    // সব build একই key দিয়ে sign হলে আপডেটের সময় ফোনের ডাটা থাকে।
+    // key কখনো repository-তে থাকে না; GitHub Secrets থেকে আসে।
     signingConfigs {
         debug {
-            storeFile file("shomiti.keystore")
-            storePassword "android"
-            keyAlias "shomiti"
-            keyPassword "android"
+            def keystore = System.getenv("SHOMITI_KEYSTORE")
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv("SHOMITI_KEYSTORE_PASSWORD")
+                keyAlias "shomiti"
+                keyPassword System.getenv("SHOMITI_KEYSTORE_PASSWORD")
+            }
         }
     }
     buildTypes {
